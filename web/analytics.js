@@ -1,5 +1,5 @@
-// Google Analytics for everything under fhrsales.github.io (property "Portfolio fhrsales.github.io").
-// The same file lives in the Portfolio, console-3w and votacoes-camara-api repos.
+// Google Analytics for everything under fhrsales.github.io (property "Github FHRSales").
+// Copies live in console-3w and votacoes-camara-api; the Portfolio does the same inline in src/app.html.
 // Consent mode: no cookies until the visitor accepts. The choice is stored under the same
 // localStorage key the portfolio uses, and all three sites share the fhrsales.github.io origin,
 // so answering once on any of them answers for all.
@@ -20,7 +20,23 @@
 		ad_personalization: 'denied'
 	});
 	gtag('js', new Date());
-	gtag('config', ID);
+
+	// Pages whose sections live in the URL hash (#alarmes, #frota) opt in with data-hash-pages on
+	// the script tag: each section then counts as its own page view, hash included. Without it,
+	// GA drops the hash and a tab change sends nothing.
+	var script = document.currentScript;
+	var hashPages = !!(script && script.hasAttribute('data-hash-pages'));
+	function hashPage() {
+		var section = location.hash.slice(1);
+		return {
+			page_location: location.href,
+			page_title: section ? document.title + ' · ' + section : document.title
+		};
+	}
+	gtag('config', ID, hashPages ? hashPage() : {});
+	if (hashPages) {
+		addEventListener('hashchange', function () { gtag('event', 'page_view', hashPage()); });
+	}
 
 	if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
 
